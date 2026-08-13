@@ -1,0 +1,14 @@
+<div class="book-spread">
+    <div class="book-spread__page book-spread__page--left">
+        @LeftPage
+    </div>
+    <div class="book-spread__page book-spread__page--right">
+        @RightPage
+    </div>
+</div>
+
+@code {
+    [Parameter] public RenderFragment? LeftPage  { get; set; }
+    [Parameter] public RenderFragment? RightPage { get; set; }
+    [Parameter] public bool IsOpen { get; set; }
+}

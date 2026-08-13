@@ -1,0 +1,46 @@
+<div class="@CoverClass" @onclick="HandleOpen" role="button" tabindex="0"
+    aria-label="Open the recipe book" aria-disabled="@IsDisabled" @onkeydown="HandleKeyDown">
+    <div class="book-cover__spine"></div>
+    <div class="book-cover__front">
+        <div class="book-cover__illustration" aria-hidden="true">🍳</div>
+        <h1 class="book-cover__title">My Recipe Book</h1>
+        <div class="book-cover__decoration" aria-hidden="true">
+            <span>🌿</span><span>🍅</span><span>🧄</span>
+        </div>
+        <button class="btn-leather btn-leather--cta" type="button" @onclick:stopPropagation="true" @onclick="HandleOpen">
+            Tap to Open
+        </button>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnOpen { get; set; }
+    [Parameter] public bool IsDisabled { get; set; }
+    [Parameter] public bool IsOpening { get; set; }
+
+    private string CoverClass => IsOpening
+        ? "book-cover book-cover--opening"
+        : IsDisabled
+            ? "book-cover book-cover--disabled"
+            : "book-cover";
+
+    private Task HandleOpen()
+    {
+        if (IsDisabled)
+        {
+            return Task.CompletedTask;
+        }
+
+        return OnOpen.InvokeAsync();
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (IsDisabled)
+        {
+            return;
+        }
+
+        if (e.Key is "Enter" or " ") await HandleOpen();
+    }
+}

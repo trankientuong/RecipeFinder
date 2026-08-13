@@ -1,0 +1,44 @@
+<article class="recipe-detail" aria-label="@Recipe.Title">
+    <header class="recipe-detail__header">
+        <button class="btn-leather btn-leather--back" type="button" @onclick="@OnBack"
+                aria-label="Back to results">
+            ← Back
+        </button>
+        <button class="btn-heart @(IsFavorite ? "btn-heart--active" : string.Empty)"
+                type="button" @onclick="@OnToggleFavorite"
+                aria-label="@(IsFavorite ? "Remove from favourites" : "Add to favourites")"
+                aria-pressed="@IsFavorite">
+            ❤
+        </button>
+    </header>
+    <h2 class="recipe-detail__title">@Recipe.Title</h2>
+    <p class="recipe-detail__description">@Recipe.Description</p>
+    <p class="recipe-detail__time">⏱ @Recipe.CookingTimeMinutes minutes</p>
+
+    <section aria-labelledby="ingredients-heading">
+        <h3 id="ingredients-heading" class="recipe-detail__section-title">Ingredients</h3>
+        <ul class="recipe-detail__list">
+            @foreach (var ingredient in Recipe.Ingredients)
+            {
+                <li>@ingredient</li>
+            }
+        </ul>
+    </section>
+
+    <section aria-labelledby="steps-heading">
+        <h3 id="steps-heading" class="recipe-detail__section-title">Method</h3>
+        <ol class="recipe-detail__list">
+            @foreach (var step in Recipe.Steps)
+            {
+                <li>@step</li>
+            }
+        </ol>
+    </section>
+</article>
+
+@code {
+    [Parameter] public Recipe Recipe { get; set; } = default!;
+    [Parameter] public bool IsFavorite { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+    [Parameter] public EventCallback OnToggleFavorite { get; set; }
+}

@@ -1,0 +1,25 @@
+<article class="favorite-card" aria-label="@Recipe.Title">
+    <div class="favorite-card__body" role="button" tabindex="0"
+         @onclick="@HandleSelect" @onkeydown="@HandleSelectKey" aria-label="View @Recipe.Title">
+        <div class="favorite-card__heart" aria-hidden="true">❤</div>
+        <h3 class="favorite-card__title">@Recipe.Title</h3>
+        <p class="favorite-card__description">@Recipe.Description</p>
+    </div>
+    <button class="btn-leather btn-leather--secondary" type="button" @onclick="@OnRemove"
+            aria-label="Remove @Recipe.Title from favourites">
+        Remove
+    </button>
+</article>
+
+@code {
+    [Parameter] public Recipe Recipe { get; set; } = default!;
+    [Parameter] public EventCallback OnRemove { get; set; }
+    [Parameter] public EventCallback OnSelect { get; set; }
+
+    private Task HandleSelect() => OnSelect.InvokeAsync();
+
+    private async Task HandleSelectKey(KeyboardEventArgs e)
+    {
+        if (e.Key is "Enter" or " ") await HandleSelect();
+    }
+}

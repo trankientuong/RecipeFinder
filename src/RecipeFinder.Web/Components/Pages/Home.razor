@@ -1,0 +1,182 @@
+﻿@page "/"
+@inject SearchState State
+@inject IRecipeCatalogService Catalog
+@inject IIngredientNormalizer Normalizer
+@inject IRecipeMatchingService Matcher
+@inject IFavoritesService Favorites
+@inject IJSRuntime JS
+@inject ILogger<Home> Logger
+@implements IDisposable
+
+<PageTitle>My Recipe Book</PageTitle>
+
+<div class="app-root">
+    @if (ShouldRenderCover)
+    {
+        <BookCover OnOpen="@OpenBook"
+                  IsDisabled="@State.IsOpeningBook"
+                  IsOpening="@State.IsOpeningBook" />
+    }
+
+    @if (ShouldRenderSpread)
+    {
+        <BookSpread IsOpen="true">
+            <LeftPage>
+                <SearchPanel Value="@State.RawInput"
+                             ValueChanged="@HandleInputChanged"
+                             OnSearch="@HandleSearch"
+                             IsSearching="@State.IsSearching"
+                             OnShowFavorites="@ShowFavorites" />
+            </LeftPage>
+            <RightPage>
+                @if (State.CurrentView == AppView.Detail && State.SelectedRecipe is not null)
+                {
+                    <RecipeDetail Recipe="@State.SelectedRecipe"
+                                  IsFavorite="@State.FavoriteIds.Contains(State.SelectedRecipe.Id)"
+                                  OnBack="@BackToResults"
+                                  OnToggleFavorite="@(() => ToggleFavorite(State.SelectedRecipe.Id))" />
+                }
+                else if (State.CurrentView == AppView.Favorites)
+                {
+                    <FavoritesList Favorites="@ResolvedFavorites"
+                                   OnRemove="@RemoveFavorite"
+                                   OnBack="@BackToResults"
+                                   OnSelectRecipe="@OpenDetail" />
+                }
+                else
+                {
+                    <ResultsList Results="@State.Results"
+                                 FavoriteIds="@State.FavoriteIds"
+                                 HasSearched="@_hasSearched"
+                                 OnSelectRecipe="@OpenDetail"
+                                 OnToggleFavorite="@ToggleFavorite" />
+                }
+            </RightPage>
+        </BookSpread>
+    }
+</div>
+
+@code {
+    private bool _hasSearched;
+    private bool _prefersReducedMotion;
+
+    private bool ShouldRenderCover => State.CurrentView == AppView.Cover || State.IsOpeningBook;
+    private bool ShouldRenderSpread => !State.IsOpeningBook && State.CurrentView != AppView.Cover;
+
+    private IReadOnlyList<Recipe> ResolvedFavorites =>
+        State.FavoriteIds
+             .Select(id => Catalog.GetById(id))
+             .OfType<Recipe>()
+             .ToList()
+             .AsReadOnly();
+
+    protected override void OnInitialized()
+        => State.StateChanged += StateHasChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        _prefersReducedMotion = await GetPrefersReducedMotionAsync();
+        State.FavoriteIds = await Favorites.GetFavoriteIdsAsync();
+        State.NotifyStateChanged();
+    }
+
+    private void HandleInputChanged(string value)
+    {
+        State.RawInput = value;
+        State.NotifyStateChanged();
+    }
+
+    private async Task HandleSearch()
+    {
+        var raw = State.RawInput?.Trim() ?? string.Empty;
+        if (string.IsNullOrEmpty(raw)) return;
+
+        State.IsSearching = true;
+        State.NotifyStateChanged();
+
+        var normalized = Normalizer.ParseAndNormalize(raw);
+        var input = new SearchInput { RawInput = raw, NormalizedIngredients = normalized };
+        State.Results = Matcher.Search(input);
+        Logger.LogInformation("Search completed. Raw input: '{RawInput}'. Normalized tokens: {TokenCount}. Matched recipes: {ResultCount}.", raw, normalized.Count, State.Results.Count);
+        State.CurrentView = AppView.Results;
+        _hasSearched = true;
+
+        State.IsSearching = false;
+        State.NotifyStateChanged();
+    }
+
+    private async Task OpenBook()
+    {
+        if (State.IsOpeningBook || State.CurrentView != AppView.Cover)
+        {
+            return;
+        }
+
+        State.IsOpeningBook = true;
+        State.CurrentView = AppView.Opening;
+        State.NotifyStateChanged();
+
+        await Task.Delay(_prefersReducedMotion ? 20 : 680);
+
+        State.IsOpeningBook = false;
+        State.CurrentView = AppView.Search;
+        State.NotifyStateChanged();
+    }
+
+    private async Task<bool> GetPrefersReducedMotionAsync()
+    {
+        try
+        {
+            return await JS.InvokeAsync<bool>("RecipeFinder.prefersReducedMotion");
+        }
+        catch (InvalidOperationException ex)
+        {
+            Logger.LogDebug(ex, "Reduced-motion preference not available yet; defaulting to animated opening.");
+            return false;
+        }
+        catch (JSDisconnectedException ex)
+        {
+            Logger.LogDebug(ex, "JS runtime disconnected while checking reduced-motion preference.");
+            return false;
+        }
+    }
+
+    private void OpenDetail(Recipe recipe)
+    {
+        State.SelectedRecipe = recipe;
+        State.CurrentView = AppView.Detail;
+        State.NotifyStateChanged();
+    }
+
+    private void BackToResults()
+    {
+        State.SelectedRecipe = null;
+        State.CurrentView = State.Results.Count > 0 ? AppView.Results : AppView.Search;
+        State.NotifyStateChanged();
+    }
+
+    private void ShowFavorites()
+    {
+        State.CurrentView = AppView.Favorites;
+        State.NotifyStateChanged();
+    }
+
+    private async Task ToggleFavorite(string recipeId)
+    {
+        await Favorites.ToggleFavoriteAsync(recipeId);
+        State.FavoriteIds = await Favorites.GetFavoriteIdsAsync();
+        State.NotifyStateChanged();
+    }
+
+    private async Task RemoveFavorite(string recipeId)
+    {
+        await Favorites.RemoveFavoriteAsync(recipeId);
+        State.FavoriteIds = await Favorites.GetFavoriteIdsAsync();
+        State.NotifyStateChanged();
+    }
+
+    public void Dispose()
+        => State.StateChanged -= StateHasChanged;
+}

@@ -1,0 +1,34 @@
+@if (!HasSearched)
+{
+    <div class="results-empty results-empty--initial" role="status">
+        <p>Enter your ingredients and press <strong>Search</strong> to find matching recipes.</p>
+    </div>
+}
+else if (Results.Count == 0)
+{
+    <div class="results-empty" role="status">
+        <p>No matching recipes found. Try different ingredients.</p>
+    </div>
+}
+else
+{
+    <div class="results-list" role="list" aria-label="Recipe results">
+        @foreach (var result in Results)
+        {
+            <div role="listitem">
+                <RecipeCard Result="@result"
+                            IsFavorite="@FavoriteIds.Contains(result.Recipe.Id)"
+                            OnViewRecipe="@(() => OnSelectRecipe.InvokeAsync(result.Recipe))"
+                            OnToggleFavorite="@(() => OnToggleFavorite.InvokeAsync(result.Recipe.Id))" />
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public IReadOnlyList<RecipeMatchResult> Results { get; set; } = [];
+    [Parameter] public IReadOnlyList<string> FavoriteIds { get; set; } = [];
+    [Parameter] public bool HasSearched { get; set; }
+    [Parameter] public EventCallback<Recipe> OnSelectRecipe { get; set; }
+    [Parameter] public EventCallback<string> OnToggleFavorite { get; set; }
+}

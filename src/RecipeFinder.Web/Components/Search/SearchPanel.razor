@@ -1,0 +1,30 @@
+<div class="search-panel">
+    <h2 class="search-panel__heading">Find a Recipe</h2>
+    <IngredientInput Value="@Value"
+                     ValueChanged="@ValueChanged"
+                     Disabled="@IsSearching"
+                     OnEnter="@OnSearch" />
+    <button class="btn-leather" type="button" disabled="@IsSearching" @onclick="@OnSearch"
+            aria-label="Search for recipes">
+        @if (IsSearching)
+        {
+            <span>Searching…</span>
+        }
+        else
+        {
+            <span>Search</span>
+        }
+    </button>
+    <button class="btn-leather btn-leather--secondary" type="button" @onclick="@OnShowFavorites"
+            aria-label="View saved favourites">
+        ❤ Favourites
+    </button>
+</div>
+
+@code {
+    [Parameter] public string Value { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public EventCallback OnSearch { get; set; }
+    [Parameter] public bool IsSearching { get; set; }
+    [Parameter] public EventCallback OnShowFavorites { get; set; }
+}

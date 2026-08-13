@@ -1,0 +1,656 @@
+/* ============================================================
+   Recipe Finder — app.css
+   Sections: reset | tokens | layout | book-cover | book-spread |
+             search | results | detail | favorites | buttons |
+             accessibility | responsive | reduced-motion
+   ============================================================ */
+
+/* ── Reset / Base ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; }
+
+body {
+    font-family: var(--font-serif);
+    background-color: var(--color-wood);
+    background-image:
+        repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 60px,
+            rgba(0,0,0,0.04) 60px,
+            rgba(0,0,0,0.04) 61px
+        ),
+        repeating-linear-gradient(
+            180deg,
+            transparent,
+            transparent 30px,
+            rgba(255,255,255,0.02) 30px,
+            rgba(255,255,255,0.02) 31px
+        );
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-lg);
+    color: var(--color-ink);
+}
+
+/* ── Design Tokens ────────────────────────────────────────── */
+:root {
+    --color-wood:         #6b4423;
+    --color-parchment:    #f5e9c9;
+    --color-parchment-dark: #e8d5a3;
+    --color-ink:          #2b1a0e;
+    --color-leather:      #8b5e3c;
+    --color-leather-dark: #5c3d1e;
+    --color-heart:        #c0392b;
+    --color-accent:       #d4a855;
+    --color-page-line:    rgba(43,26,14,0.08);
+
+    --font-serif:  'Georgia', 'Times New Roman', serif;
+
+    --font-size-h1:   clamp(1.5rem, 3vw, 2.5rem);
+    --font-size-h2:   clamp(1.2rem, 2vw, 1.75rem);
+    --font-size-h3:   1.1rem;
+    --font-size-body: 1rem;
+    --font-size-sm:   0.875rem;
+
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 2rem;
+    --space-xl: 4rem;
+
+    --radius-card: 4px;
+
+    --shadow-book:  0 12px 48px rgba(0,0,0,0.55), 0 4px 12px rgba(0,0,0,0.35);
+    --shadow-card:  3px 6px 16px rgba(0,0,0,0.3), 1px 2px 4px rgba(0,0,0,0.2);
+
+    --transition-book: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fast: 0.18s ease;
+}
+
+/* ── App root ─────────────────────────────────────────────── */
+.app-root {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+/* ── Book Cover ───────────────────────────────────────────── */
+.book-cover {
+    position: relative;
+    width: min(480px, 90vw);
+    aspect-ratio: 3 / 4;
+    cursor: pointer;
+    perspective: 1200px;
+    transform-style: preserve-3d;
+    user-select: none;
+}
+
+.book-cover--disabled {
+    cursor: default;
+    pointer-events: none;
+}
+
+/* Page-flip exit: only the front cover rotates around the spine axis. */
+@keyframes front-page-turn {
+    from { transform: rotateY(0deg); }
+    to   { transform: rotateY(-180deg); }
+}
+
+@keyframes spine-retire {
+    0%   { opacity: 1; }
+    50%  { opacity: 0.4; }
+    100% { opacity: 0; }
+}
+
+.book-cover--opening {
+    pointer-events: none;
+}
+
+.book-cover--opening .book-cover__front {
+    animation: front-page-turn 0.65s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.book-cover--opening .book-cover__spine {
+    animation: spine-retire 0.5s ease forwards;
+}
+
+.book-cover__spine {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 28px;
+    background: linear-gradient(90deg, var(--color-leather-dark) 0%, var(--color-leather) 60%, var(--color-leather-dark) 100%);
+    border-radius: 2px 0 0 2px;
+    box-shadow: inset -4px 0 8px rgba(0,0,0,0.4), 2px 0 6px rgba(0,0,0,0.3);
+}
+
+.book-cover__front {
+    position: absolute;
+    left: 28px;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--color-parchment);
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    border-radius: 0 6px 6px 0;
+    box-shadow: var(--shadow-book);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    border: 3px solid var(--color-leather);
+    transform-origin: left center;
+    transition: var(--transition-book);
+    backface-visibility: hidden;
+    overflow: hidden;
+}
+
+.book-cover__front::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(139,94,60,0.35);
+    border-radius: 3px;
+    pointer-events: none;
+}
+
+.book-cover:hover .book-cover__front,
+.book-cover:focus-visible .book-cover__front {
+    transform: rotateY(-8deg);
+    box-shadow: var(--shadow-book), 8px 0 24px rgba(0,0,0,0.3);
+}
+
+.book-cover__illustration {
+    font-size: 2.5rem;
+    letter-spacing: 0.5rem;
+    opacity: 0.8;
+}
+
+.book-cover__title {
+    font-family: var(--font-serif);
+    font-size: var(--font-size-h1);
+    color: var(--color-ink);
+    text-align: center;
+    line-height: 1.2;
+    border-bottom: 2px solid var(--color-leather);
+    padding-bottom: var(--space-sm);
+    width: 100%;
+}
+
+.book-cover__decoration {
+    font-size: 1.2rem;
+    letter-spacing: 0.75rem;
+    opacity: 0.6;
+}
+
+.book-cover:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 4px;
+    border-radius: 6px;
+}
+
+/* ── Book Spread ──────────────────────────────────────────── */
+/* Spread entrance fires once when the element mounts after the cover opens. */
+@keyframes spread-open-enter {
+    from {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.book-spread {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(1100px, 85vw);
+    min-height: 680px;
+    box-shadow: var(--shadow-book);
+    border-radius: 4px 6px 6px 4px;
+    overflow: hidden;
+    position: relative;
+    animation: spread-open-enter 0.4s ease-out;
+}
+
+/* Centre gutter shadow between pages */
+.book-spread::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 12px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, rgba(0,0,0,0.18) 0%, transparent 40%, transparent 60%, rgba(0,0,0,0.12) 100%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.book-spread__page {
+    background-color: var(--color-parchment);
+    background-image:
+        repeating-linear-gradient(
+            180deg,
+            transparent,
+            transparent 28px,
+            var(--color-page-line) 28px,
+            var(--color-page-line) 29px
+        ),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    padding: var(--space-lg);
+    overflow-y: auto;
+}
+
+.book-spread__page--left {
+    border-right: 1px solid var(--color-parchment-dark);
+}
+
+/* ── Search Panel ─────────────────────────────────────────── */
+.search-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    height: 100%;
+}
+
+.search-panel__heading {
+    font-family: var(--font-serif);
+    font-size: var(--font-size-h2);
+    color: var(--color-leather-dark);
+    border-bottom: 2px solid var(--color-leather);
+    padding-bottom: var(--space-sm);
+    margin-bottom: var(--space-sm);
+}
+
+.ingredient-input {
+    width: 100%;
+    padding: 0.65rem var(--space-sm);
+    font-family: var(--font-serif);
+    font-size: var(--font-size-body);
+    color: var(--color-ink);
+    background: rgba(255,255,255,0.45);
+    border: 1.5px solid var(--color-leather);
+    border-radius: var(--radius-card);
+    outline: none;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ingredient-input:focus {
+    border-color: var(--color-leather-dark);
+    box-shadow: 0 0 0 3px rgba(139,94,60,0.2);
+}
+
+.ingredient-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ── Buttons ──────────────────────────────────────────────── */
+.btn-leather {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.55rem var(--space-md);
+    font-family: var(--font-serif);
+    font-size: var(--font-size-body);
+    color: var(--color-parchment);
+    background: linear-gradient(180deg, var(--color-leather) 0%, var(--color-leather-dark) 100%);
+    border: 1px solid var(--color-leather-dark);
+    border-radius: var(--radius-card);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.15);
+    cursor: pointer;
+    transition: background var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+    text-decoration: none;
+}
+
+.btn-leather:hover:not(:disabled) {
+    background: linear-gradient(180deg, #9b6e4a 0%, var(--color-leather) 100%);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+
+.btn-leather:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+
+.btn-leather:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.btn-leather:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.btn-leather--secondary {
+    background: linear-gradient(180deg, var(--color-parchment-dark) 0%, #d4c090 100%);
+    color: var(--color-ink);
+    border-color: var(--color-leather);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+
+.btn-leather--secondary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #e0cd9e 0%, var(--color-parchment-dark) 100%);
+}
+
+.btn-leather--back {
+    background: transparent;
+    color: var(--color-leather-dark);
+    border: 1.5px solid var(--color-leather);
+    box-shadow: none;
+    font-size: var(--font-size-sm);
+    padding: 0.35rem var(--space-sm);
+}
+
+.btn-leather--cta {
+    font-size: 1.1rem;
+    padding: 0.75rem var(--space-lg);
+    letter-spacing: 0.04em;
+}
+
+/* ── Heart / Favorite Button ──────────────────────────────── */
+.btn-heart {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.4rem;
+    color: var(--color-parchment-dark);
+    line-height: 1;
+    padding: var(--space-xs);
+    transition: color var(--transition-fast), transform var(--transition-fast);
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.btn-heart:hover { color: var(--color-heart); transform: scale(1.15); }
+
+.btn-heart--active { color: var(--color-heart); }
+
+.btn-heart:focus-visible {
+    outline: 3px solid var(--color-heart);
+    outline-offset: 2px;
+}
+
+/* ── Result Cards (torn-paper effect) ────────────────────── */
+.results-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.results-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    color: var(--color-leather);
+    font-style: italic;
+    text-align: center;
+    padding: var(--space-lg);
+}
+
+.recipe-card {
+    background: var(--color-parchment);
+    padding: var(--space-md);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    /* Torn-paper irregular clip */
+    clip-path: polygon(
+        0% 2%,
+        1.5% 0%,
+        3% 1.5%,
+        5% 0.3%,
+        7% 1.8%,
+        10% 0%,
+        100% 0%,
+        100% 97%,
+        98.5% 100%,
+        97% 98.5%,
+        95% 100%,
+        93% 98.2%,
+        90% 100%,
+        0% 100%
+    );
+    position: relative;
+}
+
+.recipe-card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xs);
+}
+
+.recipe-card__title {
+    font-family: var(--font-serif);
+    font-size: var(--font-size-h3);
+    color: var(--color-leather-dark);
+    flex: 1;
+}
+
+.recipe-card__description {
+    font-size: var(--font-size-sm);
+    color: var(--color-ink);
+    opacity: 0.8;
+    margin-bottom: var(--space-sm);
+    line-height: 1.4;
+}
+
+.recipe-card__meta {
+    display: flex;
+    gap: var(--space-md);
+    font-size: var(--font-size-sm);
+    color: var(--color-leather);
+    margin-bottom: var(--space-sm);
+    font-weight: bold;
+}
+
+.recipe-card__ingredients {
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--space-sm);
+    line-height: 1.5;
+}
+
+.recipe-card__explanation {
+    font-size: var(--font-size-sm);
+    font-style: italic;
+    color: var(--color-leather-dark);
+    margin-bottom: var(--space-sm);
+}
+
+/* ── Recipe Detail ────────────────────────────────────────── */
+.recipe-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.recipe-detail__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-xs);
+}
+
+.recipe-detail__title {
+    font-family: var(--font-serif);
+    font-size: var(--font-size-h2);
+    color: var(--color-leather-dark);
+    border-bottom: 2px solid var(--color-leather);
+    padding-bottom: var(--space-sm);
+}
+
+.recipe-detail__description {
+    font-size: var(--font-size-body);
+    line-height: 1.55;
+    opacity: 0.85;
+}
+
+.recipe-detail__time {
+    font-size: var(--font-size-sm);
+    color: var(--color-leather);
+    font-weight: bold;
+}
+
+.recipe-detail__section-title {
+    font-family: var(--font-serif);
+    font-size: var(--font-size-h3);
+    color: var(--color-leather-dark);
+    margin-bottom: var(--space-sm);
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--color-parchment-dark);
+}
+
+.recipe-detail__list {
+    padding-left: var(--space-lg);
+    line-height: 1.7;
+    font-size: var(--font-size-body);
+}
+
+.recipe-detail__list li + li { margin-top: var(--space-xs); }
+
+/* ── Favorites ────────────────────────────────────────────── */
+.favorites-list { display: flex; flex-direction: column; gap: var(--space-md); }
+
+.favorites-list__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--color-leather);
+    padding-bottom: var(--space-sm);
+    margin-bottom: var(--space-sm);
+}
+
+.favorites-list__heading {
+    font-family: var(--font-serif);
+    font-size: var(--font-size-h2);
+    color: var(--color-leather-dark);
+}
+
+.favorites-list__items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.favorite-card {
+    background: var(--color-parchment);
+    border: 1px solid var(--color-parchment-dark);
+    border-radius: var(--radius-card);
+    box-shadow: 1px 2px 6px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+}
+
+.favorite-card__body {
+    flex: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: 44px;
+    border-radius: var(--radius-card);
+    padding: var(--space-xs);
+}
+
+.favorite-card__body:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.favorite-card__heart {
+    color: var(--color-heart);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.favorite-card__title {
+    font-family: var(--font-serif);
+    font-size: var(--font-size-h3);
+    color: var(--color-leather-dark);
+}
+
+.favorite-card__description {
+    font-size: var(--font-size-sm);
+    color: var(--color-ink);
+    opacity: 0.75;
+    line-height: 1.3;
+}
+
+/* ── Blazor error UI ──────────────────────────────────────── */
+#blazor-error-ui {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--color-leather-dark);
+    color: var(--color-parchment);
+    padding: var(--space-sm) var(--space-md);
+    text-align: center;
+    font-size: var(--font-size-sm);
+    z-index: 1000;
+    display: none; /* Shown by Blazor JS on error */
+}
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 768px) {
+    body { padding: var(--space-sm); align-items: flex-start; }
+
+    .book-spread {
+        grid-template-columns: 1fr;
+        width: 100%;
+        min-height: auto;
+        border-radius: var(--radius-card);
+    }
+
+    .book-spread::after { display: none; }
+
+    .book-spread__page--left {
+        border-right: none;
+        border-bottom: 2px solid var(--color-parchment-dark);
+    }
+
+    .book-cover { width: min(340px, 90vw); }
+
+    .recipe-card { clip-path: none; border-left: 3px solid var(--color-leather); }
+}
+
+/* ── Reduced motion ───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+
+    .book-cover__front { transition: none; }
+
+    .book-cover--opening .book-cover__front,
+    .book-cover--opening .book-cover__spine {
+        animation-duration: 0.01ms !important;
+    }
+
+    .book-spread {
+        animation: none;
+    }
+}

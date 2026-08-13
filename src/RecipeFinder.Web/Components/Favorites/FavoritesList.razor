@@ -1,0 +1,36 @@
+<div class="favorites-list">
+    <header class="favorites-list__header">
+        <h2 class="favorites-list__heading">Saved Recipes</h2>
+        <button class="btn-leather btn-leather--back" type="button" @onclick="@OnBack"
+                aria-label="Back to search">
+            ← Back
+        </button>
+    </header>
+
+    @if (Favorites.Count == 0)
+    {
+        <div class="results-empty" role="status">
+            <p>No saved recipes yet. Heart a recipe to save it here.</p>
+        </div>
+    }
+    else
+    {
+        <div class="favorites-list__items" role="list" aria-label="Saved recipes">
+            @foreach (var recipe in Favorites)
+            {
+                <div role="listitem">
+                    <FavoriteCard Recipe="@recipe"
+                                  OnRemove="@(() => OnRemove.InvokeAsync(recipe.Id))"
+                                  OnSelect="@(() => OnSelectRecipe.InvokeAsync(recipe))" />
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<Recipe> Favorites { get; set; } = [];
+    [Parameter] public EventCallback<string> OnRemove { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+    [Parameter] public EventCallback<Recipe> OnSelectRecipe { get; set; }
+}

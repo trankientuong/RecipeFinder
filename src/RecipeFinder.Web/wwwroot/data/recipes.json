@@ -1,0 +1,126 @@
+[
+  {
+    "id": "spaghetti-carbonara",
+    "title": "Spaghetti Carbonara",
+    "description": "A classic Roman pasta dish with eggs, cheese, and crispy pancetta.",
+    "ingredients": ["200g spaghetti", "100g pancetta", "2 eggs", "50g pecorino romano", "black pepper"],
+    "steps": [
+      "Boil spaghetti in well-salted water until al dente.",
+      "Fry pancetta in a dry pan until crispy.",
+      "Whisk eggs with grated pecorino and a generous grind of black pepper.",
+      "Drain pasta, reserving a cup of pasta water. Combine with pancetta off heat.",
+      "Add egg mixture, tossing vigorously; add pasta water a splash at a time to loosen."
+    ],
+    "cookingTimeMinutes": 25,
+    "summary": "Rich Roman pasta — eggs, cheese, and pancetta."
+  },
+  {
+    "id": "chicken-tikka-masala",
+    "title": "Chicken Tikka Masala",
+    "description": "Tender chicken marinated in yogurt and spices, simmered in a creamy tomato sauce.",
+    "ingredients": ["500g chicken breast", "200ml yogurt", "400g tinned tomatoes", "1 onion", "4 cloves garlic", "1 tbsp ginger", "200ml cream", "2 tsp garam masala", "1 tsp cumin", "1 tsp paprika"],
+    "steps": [
+      "Marinate chicken in yogurt, garlic, ginger, and spices for at least one hour.",
+      "Grill or pan-fry marinated chicken until lightly charred.",
+      "Sauté onion until golden, add remaining spices and cook for two minutes.",
+      "Add tomatoes and simmer for fifteen minutes.",
+      "Stir in cream, add chicken, and simmer gently for ten minutes."
+    ],
+    "cookingTimeMinutes": 40,
+    "summary": "Aromatic spiced chicken in a creamy tomato sauce."
+  },
+  {
+    "id": "avocado-toast",
+    "title": "Avocado Toast",
+    "description": "Creamy smashed avocado on toasted sourdough with lemon and chilli.",
+    "ingredients": ["2 slices sourdough bread", "1 avocado", "1 lemon", "salt", "chilli flakes", "olive oil"],
+    "steps": [
+      "Toast sourdough slices until golden and crisp.",
+      "Halve and pit the avocado; scoop flesh into a bowl.",
+      "Mash with a fork, adding a squeeze of lemon juice and salt to taste.",
+      "Spread generously on toast.",
+      "Drizzle with olive oil and scatter chilli flakes to serve."
+    ],
+    "cookingTimeMinutes": 10,
+    "summary": "Creamy avocado on crusty toast with lemon and chilli."
+  },
+  {
+    "id": "mushroom-risotto",
+    "title": "Mushroom Risotto",
+    "description": "Creamy Italian risotto with earthy mushrooms, white wine, and parmesan.",
+    "ingredients": ["300g arborio rice", "400g mushrooms", "1 onion", "3 cloves garlic", "150ml white wine", "50g parmesan", "30g butter", "1L vegetable broth"],
+    "steps": [
+      "Warm the broth in a separate pan and keep on a low simmer.",
+      "Sauté onion in butter until soft; add garlic and mushrooms and cook until golden.",
+      "Add arborio rice and stir to coat in the butter.",
+      "Pour in wine and stir until absorbed.",
+      "Add broth one ladle at a time, stirring constantly until each addition is absorbed.",
+      "Stir in parmesan, season, and serve immediately."
+    ],
+    "cookingTimeMinutes": 35,
+    "summary": "Creamy Italian risotto with mushrooms and parmesan."
+  },
+  {
+    "id": "beef-tacos",
+    "title": "Beef Tacos",
+    "description": "Spiced ground beef in crispy taco shells with fresh toppings.",
+    "ingredients": ["400g beef mince", "6 taco shells", "lettuce", "2 tomatoes", "100g cheddar", "sour cream", "1 tsp cumin", "1 tsp paprika"],
+    "steps": [
+      "Brown beef mince in a hot pan, breaking it up as it cooks.",
+      "Season with cumin, paprika, salt, and pepper; cook for a further three minutes.",
+      "Warm taco shells in the oven for five minutes.",
+      "Fill shells with beef, shredded lettuce, diced tomatoes, and grated cheddar.",
+      "Top with a dollop of sour cream to serve."
+    ],
+    "cookingTimeMinutes": 20,
+    "summary": "Spiced ground beef in crispy shells with all the toppings."
+  },
+  {
+    "id": "vegetable-stir-fry",
+    "title": "Vegetable Stir-Fry",
+    "description": "Vibrant stir-fried vegetables with garlic, ginger, and soy sauce over noodles.",
+    "ingredients": ["200g broccoli", "2 carrots", "1 bell pepper", "3 tbsp soy sauce", "3 cloves garlic", "1 tbsp ginger", "1 tbsp sesame oil", "200g noodles"],
+    "steps": [
+      "Cook noodles according to packet instructions; drain and set aside.",
+      "Heat sesame oil in a wok over high heat.",
+      "Add garlic and ginger; stir-fry for thirty seconds.",
+      "Add broccoli and carrots; stir-fry for three minutes.",
+      "Add bell pepper and soy sauce; toss for two more minutes.",
+      "Serve over noodles."
+    ],
+    "cookingTimeMinutes": 20,
+    "summary": "Quick stir-fried vegetables in garlic soy sauce over noodles."
+  },
+  {
+    "id": "lemon-garlic-salmon",
+    "title": "Lemon Garlic Salmon",
+    "description": "Pan-seared salmon fillet with a bright lemon and garlic butter glaze.",
+    "ingredients": ["2 salmon fillets", "1 lemon", "3 cloves garlic", "30g butter", "fresh dill", "olive oil", "salt", "black pepper"],
+    "steps": [
+      "Season salmon with salt, pepper, and a drizzle of olive oil.",
+      "Melt butter in a pan over medium-high heat.",
+      "Sear salmon skin-side up for three minutes, then flip.",
+      "Add garlic and lemon juice to the pan; baste salmon with the butter.",
+      "Cook for another three minutes until cooked through.",
+      "Garnish with fresh dill to serve."
+    ],
+    "cookingTimeMinutes": 15,
+    "summary": "Seared salmon with lemon, garlic, and fresh dill."
+  },
+  {
+    "id": "banana-pancakes",
+    "title": "Banana Pancakes",
+    "description": "Fluffy pancakes made with ripe banana, perfect for a weekend breakfast.",
+    "ingredients": ["2 ripe bananas", "2 eggs", "150g flour", "200ml milk", "1 tsp baking powder", "30g butter", "maple syrup"],
+    "steps": [
+      "Mash bananas in a large bowl until smooth.",
+      "Whisk in eggs and milk.",
+      "Fold in flour and baking powder until just combined; do not over-mix.",
+      "Melt a small knob of butter in a non-stick pan over medium heat.",
+      "Pour in batter and cook until bubbles form on the surface; flip and cook until golden.",
+      "Serve with a generous drizzle of maple syrup."
+    ],
+    "cookingTimeMinutes": 20,
+    "summary": "Fluffy banana pancakes with maple syrup."
+  }
+]

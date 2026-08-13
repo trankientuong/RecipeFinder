@@ -1,0 +1,32 @@
+<article class="recipe-card" aria-label="@Result.Recipe.Title">
+    <div class="recipe-card__header">
+        <h3 class="recipe-card__title">@Result.Recipe.Title</h3>
+        <button class="btn-heart @(IsFavorite ? "btn-heart--active" : string.Empty)"
+                type="button" @onclick="@OnToggleFavorite"
+                aria-label="@(IsFavorite ? "Remove from favourites" : "Add to favourites")"
+                aria-pressed="@IsFavorite">
+            ❤
+        </button>
+    </div>
+    <p class="recipe-card__description">@Result.Recipe.Description</p>
+    <div class="recipe-card__meta">
+        <span class="recipe-card__pct">@Result.MatchPercentage% match</span>
+        <span class="recipe-card__time">⏱ @Result.Recipe.CookingTimeMinutes min</span>
+    </div>
+    <div class="recipe-card__ingredients">
+        <p><strong>Have:</strong> @string.Join(", ", Result.MatchedIngredients)</p>
+        @if (Result.MissingIngredients.Count > 0)
+        {
+            <p><strong>Need:</strong> @string.Join(", ", Result.MissingIngredients)</p>
+        }
+    </div>
+    <p class="recipe-card__explanation">@Result.Explanation</p>
+    <button class="btn-leather" type="button" @onclick="@OnViewRecipe">View Recipe</button>
+</article>
+
+@code {
+    [Parameter] public RecipeMatchResult Result { get; set; } = default!;
+    [Parameter] public bool IsFavorite { get; set; }
+    [Parameter] public EventCallback OnViewRecipe { get; set; }
+    [Parameter] public EventCallback OnToggleFavorite { get; set; }
+}

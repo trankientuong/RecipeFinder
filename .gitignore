@@ -1,0 +1,33 @@
+## .NET / C# artifacts
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+## Rider / JetBrains
+.idea/
+*.iml
+
+## VS Code workspace state (not settings)
+.vscode/settings.json
+.vscode/launch.json
+
+## OS
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+
+## NuGet
+*.nupkg
+packages/
+nuget.config
+
+## Publish / test outputs
+publish/
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
